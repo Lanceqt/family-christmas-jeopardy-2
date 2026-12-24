@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="da">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jule-Jeopardy — Vært & Svar-ark</title>
+    <meta name="description" content="Hemmeligt svar-ark til værten for Jule-Jeopardy." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      .host-shell {
+        position: relative;
+        z-index: 1;
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 1.25rem 1.25rem 3rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.15rem;
+      }
+
+      .host-controls {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        flex-wrap: wrap;
+      }
+
+      .host-search {
+        flex: 1;
+        min-width: 220px;
+      }
+
+      .host-warning {
+        font-size: 0.85rem;
+        color: var(--gold-bright);
+        background: hsla(354, 62%, 34%, 0.42);
+        border: 1px solid hsla(43, 74%, 64%, 0.32);
+        border-radius: var(--radius-sm);
+        padding: 0.55rem 0.85rem;
+      }
+
+      .cat-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+        gap: 0.9rem;
+      }
+
+      .cat-card {
+        background: var(--surface-card);
+        border: 1px solid hsla(42, 54%, 64%, 0.25);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        box-shadow: var(--shadow-card);
+        display: flex;
+        flex-direction: column;
+      }
+
+      .cat-card-header {
+        background: linear-gradient(180deg, hsl(354, 58%, 34%) 0%, hsl(354, 62%, 25%) 100%);
+        border-bottom: 1px solid hsla(42, 72%, 64%, 0.3);
+        padding: 0.75rem 1rem;
+        font-family: var(--font-display);
+        font-size: 1.12rem;
+        font-weight: 700;
+        color: var(--text-main);
+      }
+
+      .clue-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .clue-item {
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid hsla(0, 0%, 100%, 0.08);
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+
+      .clue-item:last-child {
+        border-bottom: none;
+      }
+
+      .clue-item-top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+
+      .clue-item-pts {
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 1rem;
+        color: var(--gold);
+        font-variant-numeric: tabular-nums;
+        flex-shrink: 0;
+      }
+
+      .clue-item-answer {
+        font-weight: 700;
+        font-size: 0.98rem;
+        color: var(--gold-bright);
+        text-align: right;
+      }
+
+      .clue-item-text {
+        font-size: 0.85rem;
+        line-height: 1.4;
+        color: var(--text-muted);
+      }
+
+      .hide-clues .clue-item-text {
+        display: none;
+      }
+
+      .final-card {
+        background: linear-gradient(165deg, hsl(354, 58%, 30%) 0%, hsl(354, 62%, 19%) 100%);
+        border: 1px solid var(--gold-bright);
+        border-radius: var(--radius-md);
+        padding: 1rem 1.25rem;
+        box-shadow: var(--shadow-card);
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+      }
+
+      .final-card h2 {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: 1.25rem;
+        color: var(--gold-bright);
+      }
+
+      .final-card .clue-item-answer {
+        text-align: left;
+        font-size: 1.1rem;
+      }
+
+      .empty-state {
+        color: var(--text-muted);
+        font-size: 0.95rem;
+        padding: 1rem 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="host-shell" id="host-shell">
+      <header class="topbar">
+        <div class="brand">
+          <h1 class="brand-title" id="host-title">Svar-ark</h1>
+          <p class="brand-subtitle" id="host-subtitle">Kun til værten</p>
+        </div>
+        <nav class="toolbar" aria-label="Værtskontroller">
+          <button type="button" id="btn-toggle-clues" class="btn" aria-pressed="false">
+            Skjul spørgsmål
+          </button>
+          <a href="index.html" class="btn btn-primary">Åbn spillebræt</a>
+        </nav>
+      </header>
+
+      <div class="host-warning">
+        Åbn denne side på din egen telefon eller en separat skærm, så holdene ikke ser svarene.
+      </div>
+
+      <div class="host-controls">
+        <input
+          type="search"
+          id="host-search"
+          class="text-input host-search"
+          placeholder="Søg i kategori, spørgsmål eller svar…"
+          aria-label="Søg i svar-ark"
+        />
+      </div>
+
+      <main id="host-grid" class="cat-grid"></main>
+      <section id="host-final"></section>
+    </div>
+
+    <script src="questions.js"></script>
+    <script>
+      (() => {
+        const DATA = window.JEOPARDY_DATA;
+        const shell = document.getElementById('host-shell');
+        const titleEl = document.getElementById('host-title');
+        const subtitleEl = document.getElementById('host-subtitle');
+        const gridEl = document.getElementById('host-grid');
+        const finalEl = document.getElementById('host-final');
+        const searchEl = document.getElementById('host-search');
+        const toggleBtn = document.getElementById('btn-toggle-clues');
+
+        document.title = `${DATA.title} — Vært & Svar-ark`;
+        titleEl.textContent = `${DATA.title} — Svar-ark`;
+        subtitleEl.textContent = `Kun til værten • ${DATA.subtitle}`;
+
+        let hideClues = false;
+        toggleBtn.addEventListener('click', () => {
+          hideClues = !hideClues;
+          shell.classList.toggle('hide-clues', hideClues);
+          toggleBtn.setAttribute('aria-pressed', String(hideClues));
+          toggleBtn.textContent = hideClues ? 'Vis spørgsmål' : 'Skjul spørgsmål';
+        });
+
+        function render(query = '') {
+          const q = query.trim().toLowerCase();
+          gridEl.innerHTML = '';
+          let shown = 0;
+
+          DATA.categories.forEach((cat) => {
+            const catMatch = q && cat.name.toLowerCase().includes(q);
+            const clues = cat.clues.filter((c) => {
+              if (!q || catMatch) return true;
+              return (
+                String(c.value).includes(q) ||
+                c.clue.toLowerCase().includes(q) ||
+                c.answer.toLowerCase().includes(q)
+              );
+            });
+
+            if (clues.length === 0) return;
+            shown += clues.length;
+
+            const card = document.createElement('section');
+            card.className = 'cat-card';
+
+            const header = document.createElement('div');
+            header.className = 'cat-card-header';
+            header.textContent = cat.name;
+
+            const list = document.createElement('ul');
+            list.className = 'clue-list';
+
+            clues.forEach((c) => {
+              const li = document.createElement('li');
+              li.className = 'clue-item';
+
+              const top = document.createElement('div');
+              top.className = 'clue-item-top';
+
+              const pts = document.createElement('span');
+              pts.className = 'clue-item-pts';
+              pts.textContent = `${c.value} kr.`;
+
+              const ans = document.createElement('span');
+              ans.className = 'clue-item-answer';
+              ans.textContent = c.answer;
+
+              const txt = document.createElement('div');
+              txt.className = 'clue-item-text';
+              txt.textContent = c.clue;
+
+              top.appendChild(pts);
+              top.appendChild(ans);
+              li.appendChild(top);
+              li.appendChild(txt);
+              list.appendChild(li);
+            });
+
+            card.appendChild(header);
+            card.appendChild(list);
+            gridEl.appendChild(card);
+          });
+
+          if (shown === 0) {
+            const empty = document.createElement('p');
+            empty.className = 'empty-state';
+            empty.textContent = 'Ingen spørgsmål matcher din søgning.';
+            gridEl.appendChild(empty);
+          }
+
+          const fj = DATA.finalJeopardy;
+          const fjMatch =
+            !q ||
+            fj.category.toLowerCase().includes(q) ||
+            fj.clue.toLowerCase().includes(q) ||
+            fj.answer.toLowerCase().includes(q) ||
+            'finale'.includes(q);
+
+          finalEl.innerHTML = '';
+          if (fjMatch) {
+            const card = document.createElement('div');
+            card.className = 'final-card';
+
+            const h2 = document.createElement('h2');
+            h2.textContent = `Finale-Jeopardy • ${fj.category}`;
+
+            const ans = document.createElement('div');
+            ans.className = 'clue-item-answer';
+            ans.textContent = fj.answer;
+
+            const txt = document.createElement('div');
+            txt.className = 'clue-item-text';
+            txt.textContent = fj.clue;
+
+            card.appendChild(h2);
+            card.appendChild(ans);
+            card.appendChild(txt);
+            finalEl.appendChild(card);
+          }
+        }
+
+        searchEl.addEventListener('input', () => render(searchEl.value));
+        render();
+      })();
+    </script>
+  </body>
+</html>
