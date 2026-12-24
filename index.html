@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="da">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jule-Jeopardy 2 — Familiejuleaften</title>
+    <meta
+      name="description"
+      content="Interaktiv dansk Jule-Jeopardy (Udgave 2) til familiejuleaften med 6 nye juletema-kategorier, Dagens Dobbelt, timer, pointtavle og Finale-Jeopardy."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="snow-layer" class="snow-layer" aria-hidden="true"></div>
+
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <h1 class="brand-title">Jule-Jeopardy 2</h1>
+          <p class="brand-subtitle">Familiejuleaften 2026 • Udgave 2</p>
+        </div>
+        <nav class="toolbar" aria-label="Spilkontroller">
+          <button type="button" id="btn-add-team" class="btn">+ Tilføj hold</button>
+          <button type="button" id="btn-final" class="btn btn-primary">Finale-Jeopardy</button>
+          <button type="button" id="btn-sound" class="btn" aria-pressed="true">Lyd: Til</button>
+          <button type="button" id="btn-snow" class="btn" aria-pressed="true">Sne: Til</button>
+          <button type="button" id="btn-reset" class="btn btn-ghost">Nulstil</button>
+        </nav>
+      </header>
+
+      <div class="status-strip">
+        <span id="progress-text">0 af 30 spørgsmål spillet</span>
+        <div class="progress-track" aria-hidden="true">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <main class="board-wrap">
+        <section id="jeopardy-board" class="board" aria-label="Jeopardy-bræt"></section>
+      </main>
+
+      <section id="scoreboard" class="scoreboard" aria-label="Pointtavle"></section>
+    </div>
+
+    <!-- Clue Modal -->
+    <div id="clue-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+      <div id="clue-dialog" class="modal-dialog">
+        <div class="modal-header">
+          <div class="modal-kicker">
+            <span id="clue-category" class="modal-category">Kategori</span>
+            <span id="clue-points" class="modal-points">100 kr.</span>
+          </div>
+          <button type="button" id="clue-timer-btn" class="timer-pill" title="Start eller pause timer">
+            ⏱ 20 s
+          </button>
+        </div>
+
+        <div id="clue-stage" class="clue-stage"></div>
+
+        <div id="scoring-panel" class="scoring-panel">
+          <span class="scoring-label">Tildel point</span>
+          <div id="scoring-teams" class="scoring-teams"></div>
+        </div>
+
+        <div class="modal-footer">
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap">
+            <button type="button" id="btn-reveal-answer" class="btn btn-primary">Vis svar</button>
+            <button type="button" id="btn-toggle-used" class="btn">Marker som spillet</button>
+          </div>
+          <span class="kbd-hint">
+            <span class="kbd">Space</span> vis svar · <span class="kbd">Esc</span> luk
+          </span>
+          <button type="button" id="btn-close-clue" class="btn">Luk</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Final Jeopardy Modal -->
+    <div id="final-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+      <div class="modal-dialog is-daily-double">
+        <div class="modal-header">
+          <div class="modal-kicker">
+            <span id="final-category" class="modal-category">Finale-Jeopardy</span>
+          </div>
+        </div>
+
+        <div id="final-stage" class="clue-stage"></div>
+
+        <div class="modal-footer">
+          <button type="button" id="final-primary-btn" class="btn btn-primary">Vis finalespørgsmål</button>
+          <button type="button" id="final-close-btn" class="btn">Luk</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reset Confirmation Modal -->
+    <div id="reset-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+      <div class="modal-dialog" style="max-width: 460px">
+        <div class="modal-header">
+          <div class="modal-kicker">
+            <span class="modal-category">Nulstil spil</span>
+          </div>
+        </div>
+
+        <div class="clue-stage" style="min-height: 110px">
+          <p class="clue-text" style="font-size: 1.25rem">
+            Vil du nulstille hele brættet og alle point?
+          </p>
+        </div>
+
+        <div class="modal-footer" style="justify-content: flex-end">
+          <button type="button" id="btn-cancel-reset" class="btn">Annuller</button>
+          <button type="button" id="btn-confirm-reset" class="btn btn-crimson">Nulstil alt</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="questions.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
